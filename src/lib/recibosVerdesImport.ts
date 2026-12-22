@@ -32,6 +32,8 @@ export interface RecibosVerdesConfig {
   contaPago: string | number; // Débito (defeito: 111)
 }
 
+export const MAX_MICRODIGITAL_DESCRITIVO_LEN = 45;
+
 export const DEFAULT_RECIBOS_VERDES_ACCOUNTS = {
   contaBase: "72112",
   contaIva: "2433112",
@@ -359,12 +361,17 @@ export function buildRecibosVerdesLines(
     counters.set(key, seq);
     const numero = Number(`${config.diario}${pad(mv.month, 2)}${pad(seq, 3)}`);
 
-    const description =
+    const rawDescription =
       fixedDesc ||
       mv.nomeAdquirente ||
       mv.tipoDocumento ||
       mv.referencia ||
       "FATURA-RECIBO";
+    const description = rawDescription
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, MAX_MICRODIGITAL_DESCRITIVO_LEN)
+      .trim();
 
     const common = {
       movementIndex,

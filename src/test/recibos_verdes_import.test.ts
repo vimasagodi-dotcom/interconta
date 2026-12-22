@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import * as XLSX from "xlsx";
 import {
+  MAX_MICRODIGITAL_DESCRITIVO_LEN,
   buildRecibosVerdesLines,
   buildRecibosVerdesWorkbook,
   parseCsvTextToRows,
@@ -12,6 +13,7 @@ import { MICRODIGITAL_HEADERS, MICRODIGITAL_SHEET_NAME } from "../lib/bankImport
 const SAMPLE_CSV = `\uFEFFReferência;Tipo Documento;Situação;Data da Transação;Motivo Emissão;Data de Emissão;NIF Adquirente;Nome do Adquirente;base;Valor do IVA (em euros);Valor do IRS (em euros);Total do Documento (em euros)
 FR ATSIRE01FR/411;Fatura-Recibo;Emitido;30-11-2026;Pagamento dos bens ou dos serviços;30-11-2026;507382315;BARCELINOX CONSTRUÇÕES EM INOX UNIPESSOAL LDA;150;34,5;34,5;150
 FR ATSIRE01FR/407;Fatura-Recibo;Emitido;26-11-2026;Pagamento dos bens ou dos serviços;26-11-2026;516565753;S I HERITAGE LDA;24,39;5,61;0;30
+FR ATSIRE01FR/403;Fatura-Recibo;Emitido;24-11-2026;Pagamento dos bens ou dos serviços;24-11-2026;507258061;JATICONSTRUÇÃO CONSTRUÇÃO MANUTENÇÃO E RENOVAÇÃO DE EDIFICIOS LDA;30;6,9;6,9;30
 FR ATSIRE01FR/401;Fatura-Recibo;Anulado;20-11-2026;Pagamento dos bens ou dos serviços;20-11-2026;516601032;MANUEL OLIVEIRA RODRIGUES UNIPESSOAL LDA;45;10,35;0;55,35
 FR ATSIRE01FR/398;Fatura-Recibo;Anulado;19-11-2026;Pagamento dos bens ou dos serviços;19-11-2026;507382315;BARCELINOX CONSTRUÇÕES EM INOX UNIPESSOAL LDA;1098;252,54;274,5;1076,04
 FR ATSIRE01FR/397;Fatura-Recibo;Emitido;17-11-2026;Pagamento dos bens ou dos serviços;17-11-2026;228052726;;378,05;86,95;0;465
@@ -22,7 +24,7 @@ describe("Importação de Recibos Verdes (Microdigital)", () => {
     const rows = parseCsvTextToRows(SAMPLE_CSV);
     const { movements, issues } = parseRecibosVerdesRows(rows);
 
-    expect(movements).toHaveLength(4);
+    expect(movements).toHaveLength(5);
     expect(issues.filter((i) => i.type === "anulado")).toHaveLength(2);
 
     // Recibo 394 deve usar Data de Emissão (06-11-2026)
@@ -51,8 +53,13 @@ describe("Importação de Recibos Verdes (Microdigital)", () => {
 
     const lines = buildRecibosVerdesLines(movements, config);
 
-    // 4 recibos: 3 sem retenção (3 linhas cada = 9) + 1 com retenção (4 linhas) = 13 linhas
-    expect(lines).toHaveLength(13);
+    // 5 recibos: 3 sem retenção (3 linhas cada = 9) + 2 com retenção (4 linhas cada = 8) = 17 linhas
+    expect(lines).toHaveLength(17);
+
+    // Recibo 403 com nome de 65 caracteres deve ser truncado para <= 45 caracteres (limite Microdigital)
+    const lines403 = lines.filter((l) => l.documento === 403);
+    expect(lines403).toHaveLength(4);
+    expect(lines403[0].description.length).toBeLessThanOrEqual(MAX_MICRODIGITAL_DESCRITIVO_LEN);
 
     const totalDeb = lines.reduce((s, l) => s + l.debito, 0);
     const totalCred = lines.reduce((s, l) => s + l.credito, 0);
