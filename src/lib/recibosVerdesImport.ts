@@ -39,7 +39,7 @@ export const DEFAULT_RECIBOS_VERDES_ACCOUNTS = {
   contaIva: "2433112",
   contaRetencao: "2422",
   contaPago: "111",
-  tipoDescr: "FR",
+  tipoDescr: "CV",
 };
 
 export interface ReciboVerdeMovement {
@@ -349,7 +349,7 @@ export function buildRecibosVerdesLines(
   const contaIva = parseAccount(config.contaIva) ?? config.contaIva;
   const contaRetencao = parseAccount(config.contaRetencao) ?? config.contaRetencao;
   const contaPago = parseAccount(config.contaPago) ?? config.contaPago;
-  const tipoDescr = (config.tipoDescr || "FR").trim().toUpperCase();
+  const tipoDescr = (config.tipoDescr || "CV").trim().toUpperCase();
   const fixedDesc = (config.textoDescritivo || "").trim();
 
   const counters = new Map<string, number>();
@@ -397,7 +397,7 @@ export function buildRecibosVerdesLines(
         conta,
         debito: side === "debito" ? amount : 0,
         credito: side === "credito" ? amount : 0,
-        tipoDescr: withEntity ? (mv.isCreditNote ? "NC" : tipoDescr) : "",
+        tipoDescr: withEntity ? (mv.isCreditNote ? "CD" : tipoDescr) : "",
         nif: withEntity ? mv.nif : "",
         pais: withEntity ? mv.pais : "",
         role,

@@ -59,7 +59,12 @@ function loadConfig(): StoredConfig {
   try {
     const raw = localStorage.getItem(CONFIG_KEY);
     if (raw) {
-      return { ...INITIAL_CONFIG, ...JSON.parse(raw) };
+      const parsed = { ...INITIAL_CONFIG, ...JSON.parse(raw) };
+      // Migrar antigo valor por defeito "FR" para "CV" (Clientes Vendas no Microdigital)
+      if (parsed.tipoDescr === "FR") {
+        parsed.tipoDescr = "CV";
+      }
+      return parsed;
     }
   } catch {
     // ignorar
@@ -109,7 +114,7 @@ export default function ImportacaoRecibosVerdesPage() {
         ? buildRecibosVerdesLines(movements, {
             diario: diarioNum!,
             descritivo: descritivoNum!,
-            tipoDescr: cfg.tipoDescr || "FR",
+            tipoDescr: cfg.tipoDescr || "CV",
             textoDescritivo: cfg.textoDescritivo,
             contaBase: cfg.contaBase.trim(),
             contaIva: cfg.contaIva.trim(),
@@ -186,7 +191,7 @@ export default function ImportacaoRecibosVerdesPage() {
     downloadRecibosVerdesFile(lines, {
       diario: diarioNum!,
       descritivo: descritivoNum!,
-      tipoDescr: cfg.tipoDescr || "FR",
+      tipoDescr: cfg.tipoDescr || "CV",
       textoDescritivo: cfg.textoDescritivo,
       contaBase: cfg.contaBase.trim(),
       contaIva: cfg.contaIva.trim(),
@@ -374,7 +379,7 @@ export default function ImportacaoRecibosVerdesPage() {
                 </Label>
                 <Input
                   id="rv-tipodescr"
-                  placeholder="FR"
+                  placeholder="CV"
                   value={cfg.tipoDescr}
                   onChange={(e) => updateField("tipoDescr", e.target.value.toUpperCase().slice(0, 6))}
                   className="h-10 text-sm font-semibold uppercase"

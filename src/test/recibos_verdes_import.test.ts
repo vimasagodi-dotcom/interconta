@@ -44,7 +44,7 @@ describe("Importação de Recibos Verdes (Microdigital)", () => {
     const config = {
       diario: 3,
       descritivo: 2,
-      tipoDescr: "FR",
+      tipoDescr: "CV",
       contaBase: "72112",
       contaIva: "2433112",
       contaRetencao: "2422",
@@ -75,7 +75,7 @@ describe("Importação de Recibos Verdes (Microdigital)", () => {
       conta: 111,
       debito: 150,
       credito: 0,
-      tipoDescr: "FR",
+      tipoDescr: "CV",
       nif: "507382315",
       pais: "P",
     });
@@ -87,7 +87,7 @@ describe("Importação de Recibos Verdes (Microdigital)", () => {
       conta: 111,
       debito: 30,
       credito: 0,
-      tipoDescr: "FR",
+      tipoDescr: "CV",
       nif: "516565753",
       pais: "P",
     });
@@ -99,7 +99,7 @@ describe("Importação de Recibos Verdes (Microdigital)", () => {
     const config = {
       diario: 3,
       descritivo: 2,
-      tipoDescr: "FR",
+      tipoDescr: "CV",
       contaBase: "72112",
       contaIva: "2433112",
       contaRetencao: "2422",
