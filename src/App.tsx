@@ -24,6 +24,7 @@ const SafTPage = lazy(() => import("@/pages/SafTPage"));
 const EFaturaPage = lazy(() => import("@/pages/EFaturaPage"));
 const ReconciliacaoPage = lazy(() => import("@/pages/ReconciliacaoPage"));
 const ImportacaoBancariaPage = lazy(() => import("@/pages/ImportacaoBancariaPage"));
+const ImportacaoRecibosVerdesPage = lazy(() => import("@/pages/ImportacaoRecibosVerdesPage"));
 const WhatsAppPage = lazy(() => import("@/pages/WhatsAppPage"));
 const SimuladoresPage = lazy(() => import("@/pages/SimuladoresPage"));
 const ProgramasPage = lazy(() => import("@/pages/ProgramasPage"));
@@ -80,6 +81,7 @@ const ProtectedRoutes = () => {
         <Route path="/efatura" element={<EFaturaPage />} />
         <Route path="/reconciliacao" element={<ReconciliacaoPage />} />
         <Route path="/importacao-bancaria" element={<ImportacaoBancariaPage />} />
+        <Route path="/importacao-recibos-verdes" element={<ImportacaoRecibosVerdesPage />} />
         <Route path="/simuladores" element={<SimuladoresPage />} />
         <Route path="/whatsapp" element={<Navigate to="/simuladores" replace />} />
         <Route path="/definicoes" element={<DefinicoesPage />} />

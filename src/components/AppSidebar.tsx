@@ -20,6 +20,7 @@ import {
   Calculator,
   Scale,
   Landmark,
+  FileCheck2,
   AppWindow,
   ChevronDown,
 } from "lucide-react";
@@ -40,6 +41,7 @@ const programasItems = [
   { to: "/efatura", label: "e-Fatura", icon: FileSpreadsheet },
   { to: "/reconciliacao", label: "Reconciliação", icon: Scale },
   { to: "/importacao-bancaria", label: "Importação Bancária", icon: Landmark },
+  { to: "/importacao-recibos-verdes", label: "Importação Recibos Verdes", icon: FileCheck2 },
   { to: "/simuladores", label: "Simuladores", icon: Calculator },
 ];
 

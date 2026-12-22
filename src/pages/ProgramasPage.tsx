@@ -7,6 +7,7 @@ import {
   FileSpreadsheet,
   Scale,
   Landmark,
+  FileCheck2,
   Calculator,
   ArrowRight,
   AppWindow,
@@ -76,6 +77,20 @@ const programas = [
     features: ["Formato 'CDIARIO oficial", "Folha única limpa", "Compatível com ERPs"],
   },
   {
+    id: "importacao-recibos-verdes",
+    title: "Importação Recibos Verdes",
+    subtitle: "Faturas-Recibo AT para Contabilidade",
+    description:
+      "Extração automática de Recibos Verdes (Base, IVA, Retenção IRS, Pago e NIF do adquirente) para ficheiro de importação Microdigital.",
+    to: "/importacao-recibos-verdes",
+    icon: FileCheck2,
+    badge: "Recibos Verdes & AT",
+    color: "from-teal-500/20 via-teal-500/10 to-transparent",
+    iconColor: "text-teal-500",
+    badgeColor: "bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20",
+    features: ["Contas editáveis (72112 / 2433112 / 2422 / 111)", "NIF e País por lançamento", "Ignora documentos anulados"],
+  },
+  {
     id: "simuladores",
     title: "Simuladores",
     subtitle: "Cálculos Fiscais & Salariais",
@@ -120,7 +135,7 @@ export default function ProgramasPage() {
 
         <div className="flex items-center gap-2 bg-muted/50 px-3.5 py-1.5 rounded-full text-xs text-muted-foreground w-fit">
           <Sparkles className="w-3.5 h-3.5 text-primary" />
-          <span>5 programas integrados</span>
+          <span>6 programas integrados</span>
         </div>
       </div>
 

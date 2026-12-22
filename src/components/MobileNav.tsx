@@ -3,7 +3,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { 
   Menu, LayoutDashboard, Users, ClipboardList, FileText, Receipt, 
-  FileBarChart, MessageSquare, Building2, LogOut, FileSearch2, FileSpreadsheet, Settings, Calculator, Scale, Landmark, AppWindow, ChevronDown
+  FileBarChart, MessageSquare, Building2, LogOut, FileSearch2, FileSpreadsheet, Settings, Calculator, Scale, Landmark, FileCheck2, AppWindow, ChevronDown
 } from "lucide-react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
@@ -23,6 +23,7 @@ const programasItems = [
   { to: "/efatura", label: "e-Fatura", icon: FileSpreadsheet },
   { to: "/reconciliacao", label: "Reconciliação", icon: Scale },
   { to: "/importacao-bancaria", label: "Importação Bancária", icon: Landmark },
+  { to: "/importacao-recibos-verdes", label: "Importação Recibos Verdes", icon: FileCheck2 },
   { to: "/simuladores", label: "Simuladores", icon: Calculator },
 ];
 
