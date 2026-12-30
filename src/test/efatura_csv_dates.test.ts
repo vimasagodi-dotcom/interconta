@@ -36,4 +36,24 @@ describe("e-Fatura CSV Portuguese Date Integrity", () => {
     expect(invoices[1].date).toBe("2026-09-02");
     expect(invoices[2].date).toBe("2026-09-14");
   });
+
+  it("should parse UTF-16LE (BOM FF FE) e-Fatura files without cptable utils error", async () => {
+    const tsvContent = [
+      "Setor\tEmitente\tNº Fatura / ATCUD\tTipo\tData Emissão\tTotal",
+      "Outros\t508433797 - DADOS & NOTAS\tFT 2026/1\tFatura\t15-01-2026\t123,45 €",
+    ].join("\n");
+
+    const buf = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(tsvContent, "utf16le")]);
+    const fakeFile = {
+      name: "e-fatura-utf16.xls",
+      arrayBuffer: async () => buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength),
+    };
+
+    const preview = await parseExcelPreview(fakeFile as any);
+    expect(preview.rawRows.length).toBe(1);
+    const invoices = extractInvoicesFromExcel(preview.rawRows, preview.detectedMapping);
+    expect(invoices[0].nif).toBe("508433797");
+    expect(invoices[0].amount).toBe(123.45);
+    expect(invoices[0].date).toBe("2026-01-15");
+  });
 });

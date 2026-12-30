@@ -1,4 +1,5 @@
 import * as XLSX from "xlsx";
+import "./xlsxSetup";
 import {
   MICRODIGITAL_HEADERS,
   MICRODIGITAL_SHEET_NAME,

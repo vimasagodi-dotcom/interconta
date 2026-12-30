@@ -1,4 +1,5 @@
 import * as XLSX from "xlsx";
+import "./xlsxSetup";
 import { InvoiceItem, toCents, extractAndValidateNif, normalizeSupplierName } from "./reconciliation";
 import type { ExtractedPdfInvoice } from "./pdfExtractor";
 
@@ -296,7 +297,8 @@ export async function parseExcelPreview(file: File | any): Promise<ExcelParsedPr
   } else {
     buffer = file as ArrayBuffer;
   }
-  const workbook = XLSX.read(buffer, { type: "array", cellDates: false, raw: true });
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+  const workbook = XLSX.read(bytes, { type: "array", cellDates: false, raw: true });
 
   if (!workbook.SheetNames.length) {
     throw new Error("O ficheiro Excel não contém nenhuma folha de cálculo.");

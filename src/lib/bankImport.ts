@@ -1,4 +1,5 @@
 import * as XLSX from "xlsx";
+import "./xlsxSetup";
 
 /**
  * Importação de movimentos bancários para a contabilidade Microdigital.
