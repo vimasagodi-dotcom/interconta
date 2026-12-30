@@ -118,22 +118,25 @@ describe("Check Export Cells Formatting", () => {
     const wb = XLSX.readFile(outPath);
     const ws = wb.Sheets[wb.SheetNames[0]];
 
-    // Header merged: B1 = "Emitente", C1 = "Nº Fatura", ..., I1 = "Base Tributável", J1 = undefined
+    // Header merged & ATCUD removed: B1 = "Emitente", C1 = "Nº Fatura", D1 = "Tipo", E1 = "Data Emissão", F1 = "Total", H1 = "Base Tributável", I1 = undefined
     expect(ws["A1"]?.v).toBe("Setor");
     expect(ws["B1"]?.v).toBe("Emitente");
     expect(ws["C1"]?.v).toBe("Nº Fatura");
-    expect(ws["F1"]?.v).toBe("Data Emissão");
-    expect(ws["G1"]?.v).toBe("Total");
-    expect(ws["I1"]?.v).toBe("Base Tributável");
-    expect(ws["J1"]).toBeUndefined();
+    expect(ws["D1"]?.v).toBe("Tipo");
+    expect(ws["E1"]?.v).toBe("Data Emissão");
+    expect(ws["F1"]?.v).toBe("Total");
+    expect(ws["H1"]?.v).toBe("Base Tributável");
+    expect(ws["I1"]).toBeUndefined();
 
-    // Data rows merged into B2 and B3
+    // Data rows merged into B2 and B3, without ATCUD
     expect(ws["B2"]?.v).toBe("142328057 - LUIS PEREIRA FERNANDES");
     expect(ws["C2"]?.v).toBe("FR ATSIRE01FR/22");
-    expect(ws["G2"]?.v).toBe(501.75);
+    expect(ws["D2"]?.v).toBe("Fatura-Recibo");
+    expect(ws["F2"]?.v).toBe(501.75);
     expect(ws["B3"]?.v).toBe("178749133 - JOAQUIM GONÇALVES MENDES");
     expect(ws["C3"]?.v).toBe("FT FA.2026/94");
-    expect(ws["G3"]?.v).toBe(10);
+    expect(ws["D3"]?.v).toBe("Fatura");
+    expect(ws["F3"]?.v).toBe(10);
 
     try { fs.unlinkSync(outPath); } catch { /* ignore */ }
   });

@@ -188,22 +188,8 @@ export async function exportOriginalExcelHighlighted(
     }
   }
 
-  if (nifEmitenteCol !== -1 && nomeEmitenteCol !== -1 && nifEmitenteCol !== nomeEmitenteCol) {
-    const keepCol = Math.min(nifEmitenteCol, nomeEmitenteCol);
-    const removeCol = Math.max(nifEmitenteCol, nomeEmitenteCol);
-
-    ws[XLSX.utils.encode_cell({ r: headerRow, c: keepCol })] = { t: "s", v: "Emitente" };
-
-    for (let r = firstDataRow; r <= range.e.r; r++) {
-      const nifCell = ws[XLSX.utils.encode_cell({ r, c: nifEmitenteCol })];
-      const nomeCell = ws[XLSX.utils.encode_cell({ r, c: nomeEmitenteCol })];
-      const nifStr = String(nifCell?.v ?? "").trim();
-      const nomeStr = String(nomeCell?.v ?? "").trim();
-      const combined = nifStr && nomeStr ? `${nifStr} - ${nomeStr}` : nifStr || nomeStr;
-      ws[XLSX.utils.encode_cell({ r, c: keepCol })] = { t: "s", v: combined };
-    }
-
-    // Deslocar todas as colunas à direita de removeCol uma posição para a esquerda
+  // Helper para remover uma coluna da Folha 1 e deslocar as colunas à direita para a esquerda
+  const removeSheetColumn = (removeCol: number) => {
     for (let r = range.s.r; r <= range.e.r; r++) {
       for (let c = removeCol; c < range.e.c; c++) {
         const dstAddr = XLSX.utils.encode_cell({ r, c });
@@ -225,6 +211,38 @@ export async function exportOriginalExcelHighlighted(
     }
     if (ws["!autofilter"]?.ref) {
       ws["!autofilter"].ref = ws["!ref"];
+    }
+  };
+
+  if (nifEmitenteCol !== -1 && nomeEmitenteCol !== -1 && nifEmitenteCol !== nomeEmitenteCol) {
+    const keepCol = Math.min(nifEmitenteCol, nomeEmitenteCol);
+    const removeCol = Math.max(nifEmitenteCol, nomeEmitenteCol);
+
+    ws[XLSX.utils.encode_cell({ r: headerRow, c: keepCol })] = { t: "s", v: "Emitente" };
+
+    for (let r = firstDataRow; r <= range.e.r; r++) {
+      const nifCell = ws[XLSX.utils.encode_cell({ r, c: nifEmitenteCol })];
+      const nomeCell = ws[XLSX.utils.encode_cell({ r, c: nomeEmitenteCol })];
+      const nifStr = String(nifCell?.v ?? "").trim();
+      const nomeStr = String(nomeCell?.v ?? "").trim();
+      const combined = nifStr && nomeStr ? `${nifStr} - ${nomeStr}` : nifStr || nomeStr;
+      ws[XLSX.utils.encode_cell({ r, c: keepCol })] = { t: "s", v: combined };
+    }
+
+    removeSheetColumn(removeCol);
+  }
+
+  // Remover coluna isolada "ATCUD" (não afeta cabeçalhos combinados como "Nº Fatura / ATCUD")
+  for (let c = range.e.c; c >= range.s.c; c--) {
+    const headerAddr = XLSX.utils.encode_cell({ r: headerRow, c });
+    const h = String(ws[headerAddr]?.v || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (h === "atcud") {
+      removeSheetColumn(c);
     }
   }
 
