@@ -159,6 +159,75 @@ export async function exportOriginalExcelHighlighted(
   const firstDataRow = headerRow + 1;
   const totalRowsInSheet = range.e.r - firstDataRow + 1;
 
+  // Se o ficheiro do e-Fatura trouxer "NIF Emitente" e "Nome Emitente" em duas colunas separadas (ex: cols B e C),
+  // unir ambas numa única coluna "Emitente" ("NIF - Nome") e deslocar as colunas seguintes para a esquerda.
+  let nifEmitenteCol = -1;
+  let nomeEmitenteCol = -1;
+
+  for (let c = range.s.c; c <= range.e.c; c++) {
+    const headerAddr = XLSX.utils.encode_cell({ r: headerRow, c });
+    const h = String(ws[headerAddr]?.v || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (h.includes("comunicacao")) continue;
+
+    if (
+      nifEmitenteCol === -1 &&
+      (h === "nif" || h === "nif emitente" || h === "nif fornecedor" || h === "contribuinte" || (h.includes("nif") && (h.includes("emitente") || h.includes("fornecedor"))))
+    ) {
+      nifEmitenteCol = c;
+    } else if (
+      nomeEmitenteCol === -1 &&
+      (h === "nome emitente" || h === "nome fornecedor" || h === "nome" || (h.includes("nome") && (h.includes("emitente") || h.includes("fornecedor"))))
+    ) {
+      nomeEmitenteCol = c;
+    }
+  }
+
+  if (nifEmitenteCol !== -1 && nomeEmitenteCol !== -1 && nifEmitenteCol !== nomeEmitenteCol) {
+    const keepCol = Math.min(nifEmitenteCol, nomeEmitenteCol);
+    const removeCol = Math.max(nifEmitenteCol, nomeEmitenteCol);
+
+    ws[XLSX.utils.encode_cell({ r: headerRow, c: keepCol })] = { t: "s", v: "Emitente" };
+
+    for (let r = firstDataRow; r <= range.e.r; r++) {
+      const nifCell = ws[XLSX.utils.encode_cell({ r, c: nifEmitenteCol })];
+      const nomeCell = ws[XLSX.utils.encode_cell({ r, c: nomeEmitenteCol })];
+      const nifStr = String(nifCell?.v ?? "").trim();
+      const nomeStr = String(nomeCell?.v ?? "").trim();
+      const combined = nifStr && nomeStr ? `${nifStr} - ${nomeStr}` : nifStr || nomeStr;
+      ws[XLSX.utils.encode_cell({ r, c: keepCol })] = { t: "s", v: combined };
+    }
+
+    // Deslocar todas as colunas à direita de removeCol uma posição para a esquerda
+    for (let r = range.s.r; r <= range.e.r; r++) {
+      for (let c = removeCol; c < range.e.c; c++) {
+        const dstAddr = XLSX.utils.encode_cell({ r, c });
+        const srcAddr = XLSX.utils.encode_cell({ r, c: c + 1 });
+        if (ws[srcAddr] !== undefined) {
+          ws[dstAddr] = ws[srcAddr];
+        } else {
+          delete ws[dstAddr];
+        }
+      }
+      delete ws[XLSX.utils.encode_cell({ r, c: range.e.c })];
+    }
+
+    range.e.c -= 1;
+    ws["!ref"] = XLSX.utils.encode_range(range);
+
+    if (Array.isArray(ws["!cols"]) && ws["!cols"].length > removeCol) {
+      ws["!cols"].splice(removeCol, 1);
+    }
+    if (ws["!autofilter"]?.ref) {
+      ws["!autofilter"].ref = ws["!ref"];
+    }
+  }
+
   // Deteção de colunas de Data e de Valores Monetários na Folha 1
   const dateColIndices = new Set<number>();
   const currencyColIndices = new Set<number>();
@@ -234,7 +303,7 @@ export async function exportOriginalExcelHighlighted(
         if (!ws[addr]) {
           ws[addr] = { t: "s", v: "" };
         }
-        ws[addr].s = greenStyle;
+        ws[addr].s = { ...greenStyle };
       }
     }
   }

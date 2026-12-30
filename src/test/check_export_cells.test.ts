@@ -69,4 +69,72 @@ describe("Check Export Cells Formatting", () => {
     // Verify cell F2 (Total) has currency formatted display
     expect(ws["F2"]?.w).toBe("10.47 €");
   });
+
+  it("should merge NIF Emitente (col B) and Nome Emitente (col C) into a single Emitente column", async () => {
+    const srcWb = XLSX.utils.book_new();
+    const srcWs = XLSX.utils.aoa_to_sheet([
+      ["Setor", "NIF Emitente", "Nome Emitente", "Nº Fatura", "ATCUD", "Tipo", "Data Emissão", "Total", "IVA", "Base Tributável"],
+      ["Outros", "142328057", "LUIS PEREIRA FERNANDES", "FR ATSIRE01FR/22", "JJMKR2XX-22", "Fatura-Recibo", "07-11-2026", "501,75 €", "0,00 €", "501,75 €"],
+      ["", "178749133", "JOAQUIM GONÇALVES MENDES", "FT FA.2026/94", "J6ZYPF7F-94", "Fatura", "11-11-2026", "10,00 €", "1,87 €", "8,13 €"],
+    ]);
+    XLSX.utils.book_append_sheet(srcWb, srcWs, "Sheet1");
+    const srcBuf = XLSX.write(srcWb, { bookType: "xlsx", type: "array" });
+
+    const fakeFile = {
+      name: "e-fatura-reciol.xlsx",
+      arrayBuffer: async () =>
+        srcBuf instanceof ArrayBuffer ? srcBuf : srcBuf.buffer.slice(srcBuf.byteOffset, srcBuf.byteOffset + srcBuf.byteLength),
+    } as any;
+
+    const fakeSummary = {
+      suppliers: [
+        {
+          supplierKey: "142328057",
+          supplierName: "LUIS PEREIRA FERNANDES",
+          status: "reconciliado",
+          allExcelInvoices: [
+            { id: "e1", isReconciled: true, excelRowIndex: 0 },
+            { id: "e2", isReconciled: false, excelRowIndex: 1 },
+          ],
+          allPdfInvoices: [],
+          excelInvoicesCount: 2,
+          pdfInvoicesCount: 1,
+          dayDiscrepancies: [],
+        },
+      ],
+      totalExcel: 511.75,
+      totalPdf: 501.75,
+      totalDifference: 10,
+      reconciledSuppliersCount: 1,
+      partialSuppliersCount: 0,
+      notReconciledSuppliersCount: 0,
+      orphanExcelCount: 0,
+      orphanPdfCount: 0,
+    } as any;
+
+    const outPath = "test_merged_emitente.xlsx";
+    await exportOriginalExcelHighlighted(fakeFile, fakeSummary, outPath);
+
+    const wb = XLSX.readFile(outPath);
+    const ws = wb.Sheets[wb.SheetNames[0]];
+
+    // Header merged: B1 = "Emitente", C1 = "Nº Fatura", ..., I1 = "Base Tributável", J1 = undefined
+    expect(ws["A1"]?.v).toBe("Setor");
+    expect(ws["B1"]?.v).toBe("Emitente");
+    expect(ws["C1"]?.v).toBe("Nº Fatura");
+    expect(ws["F1"]?.v).toBe("Data Emissão");
+    expect(ws["G1"]?.v).toBe("Total");
+    expect(ws["I1"]?.v).toBe("Base Tributável");
+    expect(ws["J1"]).toBeUndefined();
+
+    // Data rows merged into B2 and B3
+    expect(ws["B2"]?.v).toBe("142328057 - LUIS PEREIRA FERNANDES");
+    expect(ws["C2"]?.v).toBe("FR ATSIRE01FR/22");
+    expect(ws["G2"]?.v).toBe(501.75);
+    expect(ws["B3"]?.v).toBe("178749133 - JOAQUIM GONÇALVES MENDES");
+    expect(ws["C3"]?.v).toBe("FT FA.2026/94");
+    expect(ws["G3"]?.v).toBe(10);
+
+    try { fs.unlinkSync(outPath); } catch { /* ignore */ }
+  });
 });
